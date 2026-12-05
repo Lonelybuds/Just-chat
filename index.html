@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Just Chat</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#6b7280;--acc:#2f7d6d;--ai:#fff;--line:#e3e0d8;--me:#dff1ec;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#15181a;--card:#1e2326;--ink:#eceff1;--mut:#9aa4ab;--acc:#4fb39f;--ai:#08130f;--line:#2e3438;--me:#21403a;--err:#f2928c}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+.s{display:none;height:100%;max-width:520px;margin:0 auto;padding:20px}.s.on{display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=date]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:var(--ai);font-weight:700}
+.lk{background:none;border:0;color:var(--mut);text-decoration:underline;padding:6px}
+.err{color:var(--err);min-height:1.2em;font-size:14px}.note{font-size:13px;color:var(--mut);text-align:center;margin:6px 0}
+.chk{display:flex;gap:10px;font-size:14px;margin-top:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--ai);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+header{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+header b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#msgs,#list,#adm{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 0}
+.m{display:flex;gap:8px;max-width:88%}.m.me{align-self:flex-end;flex-direction:row-reverse}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;word-break:break-word}.me .bub{background:var(--me)}
+.nm{font-size:12px;color:var(--mut)}.mb{float:right;background:none;border:0;color:var(--mut);font-size:18px;line-height:1}
+.menu{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.menu button,.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px}
+.bad{color:var(--err)!important}.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1;padding:10px;font-weight:600}.tabs .on{background:var(--acc);color:var(--ai)}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+form.send,.ng{display:flex;gap:8px;padding-top:10px}form.send button,.ng button{border:0;background:var(--acc);color:var(--ai);border-radius:10px;padding:0 16px;font-weight:700}
+</style></head><body>
+
+<section id="a" class="s"><h1>Just Chat</h1><p class="note" id="cfg"></p>
+<div class="card"><div id="su">
+<div style="text-align:center"><div class="av" id="pv" style="width:80px;height:80px;font-size:30px;margin:0 auto 6px">?</div>
+<label for="ph" style="display:inline;color:var(--acc);font-weight:500;cursor:pointer">Add a photo (optional)</label><input id="ph" type="file" accept="image/*" hidden></div>
+<label>Your name</label><input id="nm" type="text" maxlength="24">
+<label>Date of birth (18+ only)</label><input id="dob" type="date">
+<label class="chk"><input type="checkbox" id="c1"><span>I confirm I am 18 or older and my date of birth is true.</span></label>
+<label class="chk"><input type="checkbox" id="c2"><span>I agree to the rules: be kind, no harassment, hate, threats or sexual content, and never share passwords, ID or money details.</span></label></div>
+<label>Email</label><input id="em" type="email" autocomplete="email">
+<label>Password (6+ characters)</label><input id="pw" type="password" autocomplete="current-password">
+<p class="err" id="ae"></p><button class="btn" id="go">Create account</button>
+<button class="lk" id="sw">I already have an account</button></div></section>
+
+<section id="h" class="s"><header><div class="av" id="mav"></div><b id="mn"></b><button class="lk" id="ab" style="display:none">Admin</button><button class="lk" id="so">Sign out</button></header>
+<p class="note" id="hs"></p><div class="tabs"><button id="tg" class="on">Groups</button><button id="tp">One on one</button></div>
+<div id="list"></div><div class="ng" id="ng"><input id="gn" type="text" maxlength="30" placeholder="New group name" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button id="mk">Create</button></div>
+<button class="lk" id="ub">Unblock everyone</button></section>
+
+<section id="c" class="s"><header><button class="lk" id="bk">&larr;</button><b id="ti"></b></header><p class="note" id="cs"></p><div id="msgs"></div>
+<form class="send" id="fm"><input id="tx" type="text" maxlength="500" placeholder="Say hi..." autocomplete="off" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button>Send</button></form></section>
+
+<section id="d" class="s"><header><button class="lk" id="db2">&larr;</button><b>Admin</b><button class="lk" id="dr">Refresh</button></header><div id="adm"></div></section>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* PASTE YOUR FIREBASE CONFIG HERE (see SETUP.md) */
+const firebaseConfig={apiKey:"AIzaSyAxyIKZQ4fbVaRgceFRYaboXWc5WStFnzE",authDomain:"just-chat-b7089.firebaseapp.com",projectId:"just-chat-b7089",appId:"1:595825847674:web:f912c5808442328c92fac3"};
+
+const $=i=>document.getElementById(i);
+const show=id=>["a","h","c","d"].forEach(s=>$(s).classList.toggle("on",s===id));
+if(!firebaseConfig.apiKey){$("cfg").textContent="Setup needed: add your Firebase config (see SETUP.md).";show("a");$("go").disabled=true;throw new Error("no config")}
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let me=null,prof=null,isAdmin=false,tab="g",groups=[],people=[],room=null,unM=null,unG=null,unP=null,last=[],photo="",signup=true;
+let blocks=[];try{blocks=JSON.parse(localStorage.getItem("jcb")||"[]")}catch(e){}
+function av(el,p){el.textContent="";if(p&&p.photo){const i=new Image();i.src=p.photo;el.appendChild(i)}else el.textContent=((p&&p.name)||"?").trim().charAt(0).toUpperCase()}
+function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function age(s){const d=new Date(s),n=new Date();let a=n.getFullYear()-d.getFullYear();const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return isNaN(a)?-1:a}
+
+$("nm").oninput=()=>av($("pv"),{name:$("nm").value,photo});
+$("ph").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const s=Math.min(i.width,i.height);c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,96,96);photo=c.toDataURL("image/jpeg",.7);av($("pv"),{name:$("nm").value,photo})};i.src=r.result};r.readAsDataURL(f)};
+$("sw").onclick=()=>{signup=!signup;$("su").style.display=signup?"":"none";$("go").textContent=signup?"Create account":"Sign in";$("sw").textContent=signup?"I already have an account":"Create a new account";$("ae").textContent=""};
+$("go").onclick=async()=>{
+  const e=$("ae"),em=$("em").value.trim(),pw=$("pw").value;e.textContent="";
+  try{
+    if(signup){
+      const n=$("nm").value.trim(),a=age($("dob").value);
+      if(n.length<2)return e.textContent="Enter a name.";
+      if(!$("dob").value||a<0)return e.textContent="Enter your date of birth.";
+      if(a<18)return e.textContent="Sorry, this app is for adults (18+) only.";
+      if(!$("c1").checked||!$("c2").checked)return e.textContent="Please tick both boxes.";
+      const u=await createUserWithEmailAndPassword(auth,em,pw);
+      await setDoc(doc(db,"users",u.user.uid),{name:n,photo,dob:new Date($("dob").value),adult:true,t:serverTimestamp()});
+    }else await signInWithEmailAndPassword(auth,em,pw);
+  }catch(x){e.textContent=x.code==="permission-denied"?"Age requirement not met.":(x.message||"Error").replace("Firebase: ","")}};
+
+onAuthStateChanged(auth,async u=>{
+  if(!u){me=null;stop();return show("a")}
+  me=u;let s=null;
+  for(let i=0;i<5&&!(s&&s.exists());i++){s=await getDoc(doc(db,"users",u.uid));if(!s.exists())await new Promise(r=>setTimeout(r,400))}
+  if(!s.exists()){await signOut(auth);return}
+  prof=s.data();isAdmin=(await getDoc(doc(db,"admins",u.uid))).exists();
+  av($("mav"),prof);$("mn").textContent=prof.name;$("ab").style.display=isAdmin?"inline":"none";
+  show("h");$("hs").textContent="Live";
+  await setDoc(doc(db,"groups","lounge"),{name:"Lounge",by:"system",t:0}).catch(()=>{});
+  unG=onSnapshot(query(collection(db,"groups"),limit(50)),s=>{groups=s.docs.map(d=>({id:d.id,name:d.data().name}));list()});
+  unP=onSnapshot(query(collection(db,"users"),limit(100)),s=>{people=s.docs.map(d=>({uid:d.id,...d.data()}));list()});
+});
+function stop(){[unM,unG,unP].forEach(f=>f&&f());unM=unG=unP=null}
+function row(p,t,sub,fn){const b=mk("button","row");const a=mk("div","av");av(a,p);const d=mk("div");d.appendChild(mk("div",0,t));if(sub)d.appendChild(mk("small",0,sub));b.append(a,d);b.onclick=fn;return b}
+function list(){
+  const bx=$("list");bx.textContent="";$("tg").className=tab==="g"?"on":"";$("tp").className=tab==="p"?"on":"";$("ng").style.display=tab==="g"?"flex":"none";
+  if(tab==="g")groups.forEach(g=>bx.appendChild(row({name:g.name},g.name,"Group",()=>open({t:"g",id:g.id,title:g.name}))));
+  else{const o=people.filter(p=>p.uid!==me.uid&&!blocks.includes(p.uid));
+    if(!o.length)bx.appendChild(mk("p","note","No one else is here yet."));
+    o.forEach(p=>bx.appendChild(row(p,p.name,"Private chat",()=>open({t:"d",id:[me.uid,p.uid].sort().join("_"),title:p.name}))))}}
+$("tg").onclick=()=>{tab="g";list()};$("tp").onclick=()=>{tab="p";list()};
+$("mk").onclick=async()=>{const n=$("gn").value.trim();if(n.length<2)return;try{await addDoc(collection(db,"groups"),{name:n,by:me.uid,t:Date.now()});$("gn").value=""}catch(e){$("hs").textContent="Couldn't create group."}};
+const mpath=r=>[r.t==="d"?"dms":"groups",r.id,"messages"];
+function open(r){room=r;show("c");$("ti").textContent=(r.t==="d"?"Private: ":"")+r.title;unM&&unM();
+  unM=onSnapshot(query(collection(db,...mpath(r)),orderBy("t","desc"),limit(60)),s=>draw(s.docs.map(d=>({id:d.id,...d.data()})).reverse()),()=>$("cs").textContent="Couldn't load messages.")}
+$("bk").onclick=()=>{unM&&unM();unM=null;show("h")};
+function draw(l){last=l;const bx=$("msgs");bx.textContent="";
+  l.forEach(m=>{const mine=m.uid===me.uid;if(!mine&&blocks.includes(m.uid))return;
+    const w=mk("div","m"+(mine?" me":"")),a=mk("div","av"),b=mk("div","bub"),n=mk("div","nm",m.name);
+    const u=people.find(p=>p.uid===m.uid);av(a,u||{name:m.name});
+    if(!mine||isAdmin){const x=mk("button","mb","\u22EF");x.onclick=()=>{const o=b.querySelector(".menu");if(o)return o.remove();const mn=mk("div","menu");
+      const add=(t,f,c)=>{const q=mk("button",c||"",t);q.onclick=f;mn.appendChild(q)};
+      if(!mine){add("Report",async()=>{await addDoc(collection(db,"reports"),{by:me.uid,byName:prof.name,target:m.uid,targetName:m.name,text:m.text,room:room.t+":"+room.id,t:Date.now()}).then(()=>$("cs").textContent="Report sent.").catch(()=>$("cs").textContent="Couldn't report.");mn.remove()},"bad");
+        add("Block",()=>{blocks.push(m.uid);localStorage.setItem("jcb",JSON.stringify(blocks));draw(last);list()})}
+      if(isAdmin)add("Delete",()=>deleteDoc(doc(db,...mpath(room),m.id)),"bad");
+      add("Cancel",()=>mn.remove());b.appendChild(mn)};n.appendChild(x)}
+    b.append(n,mk("div",0,m.text));w.append(a,b);bx.appendChild(w)});bx.scrollTop=bx.scrollHeight}
+$("fm").onsubmit=async e=>{e.preventDefault();const t=$("tx").value.trim();if(!t)return;$("tx").value="";
+  try{await addDoc(collection(db,...mpath(room)),{uid:me.uid,name:prof.name,text:t.slice(0,500),t:Date.now()})}catch(x){$("cs").textContent="Couldn't send (are you banned?)."}};
+$("ub").onclick=()=>{blocks=[];localStorage.removeItem("jcb");list()};
+$("so").onclick=()=>signOut(auth);
+
+async function admin(){const bx=$("adm");bx.textContent="Loading...";
+  try{const r=await getDocs(query(collection(db,"reports"),orderBy("t","desc"),limit(50)));bx.textContent="";bx.appendChild(mk("b",0,"Reports ("+r.size+")"));
+    r.docs.forEach(d=>{const x=d.data(),w=mk("div","row");w.style.flexWrap="wrap";w.appendChild(mk("div",0,x.byName+" reported "+x.targetName+": "+x.text));
+      const mn=mk("div","menu");[["Ban",async()=>{await setDoc(doc(db,"bans",x.target),{t:Date.now()});await deleteDoc(d.ref);admin()},"bad"],["Dismiss",async()=>{await deleteDoc(d.ref);admin()}]].forEach(([t,f,c])=>{const q=mk("button",c||"",t);q.onclick=f;mn.appendChild(q)});w.appendChild(mn);bx.appendChild(w)});
+    bx.appendChild(mk("b",0,"Groups"));groups.filter(g=>g.id!=="lounge").forEach(g=>{const w=mk("div","row");w.appendChild(mk("div",0,g.name));const q=mk("button","lk bad","Delete");q.onclick=async()=>{await deleteDoc(doc(db,"groups",g.id));admin()};w.appendChild(q);bx.appendChild(w)})
+  }catch(e){bx.textContent="No permission."}}
+$("ab").onclick=()=>{show("d");admin()};$("dr").onclick=admin;$("db2").onclick=()=>show("h");
+</script></body></html>
